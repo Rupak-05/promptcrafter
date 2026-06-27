@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PromptCrafter AI — Write Prompts That Work Everywhere</title>
+<meta name="description" content="The universal AI prompt writer. Connect Claude, Gemini, Groq, GPT or any API. Write perfect prompts instantly. Free to use, open source, no server required."/>
+<meta property="og:title" content="PromptCrafter AI"/>
+<meta property="og:description" content="Write perfect AI prompts for any model — Claude, Gemini, Groq, GPT and more."/>
+<meta property="og:url" content="https://www.promptcrafterAI.com"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/*──────────────────────────────────────
+  RESET & ROOT
+──────────────────────────────────────*/
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090E;
+  --bg2:#0C0F1A;
+  --surface:#101424;
+  --card:#131828;
+  --border:#1C2238;
+  --border2:#242B42;
+  --accent:#6366F1;
+  --accent-l:#818CF8;
+  --accent-ll:#A78BFA;
+  --cyan:#00D4AA;
+  --cyan-d:#00A88A;
+  --text:#F0EEF8;
+  --sub:#8892AA;
+  --muted:#4A5270;
+  --green:#10B981;
+  --red:#EF4444;
+  --r:14px;
+  --r-s:8px;
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+img{max-width:100%}
+
+/*──────────────────────────────────────
+  TYPOGRAPHY
+──────────────────────────────────────*/
+.syne{font-family:'Syne',sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.grad{background:linear-gradient(110deg,var(--accent-l) 10%,var(--cyan) 90%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/*──────────────────────────────────────
+  SCROLLBAR
+──────────────────────────────────────*/
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/*──────────────────────────────────────
+  NAV
+──────────────────────────────────────*/
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:62px;display:flex;align-items:center;
+  padding:0 32px;
+  background:rgba(7,9,14,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(99,102,241,.1);
+  transition:border-color .3s;
+}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--border2);
+  display:grid;place-items:center;flex-shrink:0;position:relative;overflow:hidden;
+}
+.nav-logo svg{width:22px;height:22px}
+.brand-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.4px}
+.brand-name span{color:var(--accent-l)}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:32px}
+.nav-links a{font-size:13.5px;color:var(--sub);padding:6px 12px;border-radius:8px;transition:color .15s,background .15s}
+.nav-links a:hover{color:var(--text);background:var(--surface)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.nav-gh{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);padding:7px 14px;border:1px solid var(--border2);border-radius:8px;transition:all .15s}
+.nav-gh:hover{border-color:var(--border);color:var(--text)}
+.nav-cta{padding:8px 18px;background:var(--accent);border:none;border-radius:8px;font-size:13.5px;font-weight:600;color:#fff;transition:opacity .2s,transform .1s}
+.nav-cta:hover{opacity:.88;transform:translateY(-1px)}
+.nav-mobile{display:none}
+
+/*──────────────────────────────────────
+  HERO
+──────────────────────────────────────*/
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  padding:100px 32px 60px;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;
+}
+.hero-content{
+  max-width:1100px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1fr 520px;
+  gap:60px;align-items:center;
+  position:relative;z-index:2;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);
+  border-radius:20px;padding:5px 14px;
+  font-size:12px;font-family:'JetBrains Mono',monospace;
+  color:var(--accent-l);letter-spacing:.5px;
+  margin-bottom:24px;
+}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--accent-l);animation:pulse-dot 1.6s ease infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.hero h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(40px,5.5vw,66px);
+  font-weight:800;letter-spacing:-2.5px;line-height:1.02;
+  margin-bottom:22px;
+}
+.hero-sub{
+  font-size:17px;color:var(--sub);line-height:1.75;
+  max-width:520px;margin-bottom:36px;
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent);border:none;border-radius:var(--r-s);
+  padding:13px 24px;font-size:15px;font-weight:600;color:#fff;
+  transition:opacity .2s,transform .15s;
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;border:1px solid var(--border2);border-radius:var(--r-s);
+  padding:13px 20px;font-size:15px;color:var(--sub);
+  transition:border-color .2s,color .2s;
+}
+.btn-secondary:hover{border-color:var(--border);color:var(--text)}
+.hero-providers{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-provider-label{font-size:12px;color:var(--muted);margin-right:4px}
+.hp{
+  font-size:11px;padding:4px 10px;border-radius:14px;
+  font-family:'JetBrains Mono',monospace;border:1px solid;
+}
+
+/*──────────────────────────────────────
+  NEURAL NETWORK CANVAS
+──────────────────────────────────────*/
+.neural-wrap{
+  position:relative;width:100%;aspect-ratio:1;max-width:480px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;
+}
+.neural-wrap canvas{width:100%;height:100%}
+.neural-overlay{
+  position:absolute;bottom:16px;left:16px;right:16px;
+  background:rgba(7,9,14,.8);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:10px;
+  padding:12px 16px;display:flex;align-items:center;gap:10px;
+}
+.no-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse-dot 1.4s ease infinite}
+.no-text{font-size:12.5px;color:var(--sub);font-family:'JetBrains Mono',monospace}
+.no-text span{color:var(--text)}
+
+/*──────────────────────────────────────
+  SECTION COMMONS
+──────────────────────────────────────*/
+section{padding:100px 32px}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-eyebrow{
+  font-size:11px;font-family:'JetBrains Mono',monospace;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--accent-l);margin-bottom:14px;
+}
+.section-title{
+  font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,48px);
+  font-weight:800;letter-spacing:-1.5px;line-height:1.05;
+  margin-bottom:16px;
+}
+.section-sub{font-size:16px;color:var(--sub);line-height:1.7;max-width:560px}
+
+/*──────────────────────────────────────
+  HOW IT WORKS
+──────────────────────────────────────*/
+.how-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.how-steps{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;margin-top:60px;
+}
+.how-step{
+  background:var(--card);padding:40px 36px;
+  transition:background .2s;
+}
+.how-step:hover{background:var(--surface)}
+.step-num{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--accent-l);letter-spacing:1px;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:50%;margin-bottom:20px;
+  font-weight:500;
+}
+.step-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;margin-bottom:10px;letter-spacing:-.3px}
+.step-desc{font-size:13.5px;color:var(--sub);line-height:1.65}
+.step-links{margin-top:14px;display:flex;flex-direction:column;gap:5px}
+.step-link{font-size:12.5px;color:var(--accent-l);display:flex;align-items:center;gap:4px;transition:opacity .15s}
+.step-link:hover{opacity:.7}
+
+/*──────────────────────────────────────
+  FEATURES
+──────────────────────────────────────*/
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;margin-top:60px;
+}
+.feat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:32px 28px;
+  transition:border-color .2s,transform .2s;
+}
+.feat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.feat-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);
+  display:grid;place-items:center;margin-bottom:18px;
+  font-size:20px;
+}
+.feat-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px;letter-spacing:-.2px}
+.feat-desc{font-size:13px;color:var(--sub);line-height:1.65}
+
+/*──────────────────────────────────────
+  LIVE DEMO
+──────────────────────────────────────*/
+.demo-section{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.demo-shell{
+  display:grid;grid-template-columns:300px 1fr;
+  gap:16px;margin-top:48px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;overflow:hidden;
+}
+.demo-sidebar{
+  border-right:1px solid var(--border);
+  padding:24px 20px;display:flex;flex-direction:column;gap:18px;
+}
+.demo-field-label{font-size:10.5px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:8px}
+.demo-textarea,.demo-select,.demo-input{
+  width:100%;background:var(--surface);border:1px solid var(--border2);
+  border-radius:8px;color:var(--text);font-family:'Inter',sans-serif;
+  font-size:13px;padding:9px 12px;outline:none;resize:none;
+  transition:border-color .2s;
+}
+.demo-textarea:focus,.demo-select:focus,.demo-input:focus{border-color:var(--accent)}
+.demo-textarea{line-height:1.55;height:80px}
+.demo-select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%234A5270' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.demo-select option{background:#101424}
+.chip-group{display:flex;flex-wrap:wrap;gap:5px}
+.chip{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:14px;padding:4px 11px;font-size:12px;
+  color:var(--sub);cursor:pointer;transition:all .15s;
+}
+.chip:hover{border-color:var(--accent-ll);color:var(--accent-l)}
+.chip.on{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.35);color:var(--accent-l);font-weight:500}
+.demo-gen-btn{
+  width:100%;padding:12px;border:none;border-radius:10px;
+  background:var(--accent);font-family:'Inter',sans-serif;
+  font-size:14.5px;font-weight:600;color:#fff;
+  transition:opacity .2s,transform .1s;
+}
+.demo-gen-btn:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.demo-gen-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.demo-output{padding:28px 24px;display:flex;flex-direction:column;gap:16px;min-height:500px}
+.demo-topbar{display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.demo-status{display:flex;align-items:center;gap:7px}
+.demo-sdot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:all .3s;flex-shrink:0}
+.demo-sdot.running{background:var(--accent-l);animation:pulse-dot 1.2s infinite}
+.demo-sdot.ok{background:var(--green)}
+.demo-sdot.err{background:var(--red)}
+.demo-stxt{font-size:12.5px;color:var(--muted)}
+.demo-copy-btn{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--sub);transition:all .15s}
+.demo-copy-btn:hover{border-color:var(--green);color:var(--green)}
+.demo-copy-btn.copied{border-color:var(--green);color:var(--green)}
+
+.demo-placeholder{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;color:var(--muted);text-align:center;
+}
+.demo-ph-icon{font-size:32px;color:var(--border2);margin-bottom:4px}
+.demo-ph-title{font-size:15px;color:var(--border2)}
+.demo-ph-sub{font-size:13px;color:var(--muted);max-width:220px;line-height:1.6}
+
+.prompt-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:12px;overflow:hidden;animation:fadeUp .3s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.prompt-card-head{
+  padding:11px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.prompt-card-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent-l);font-family:'JetBrains Mono',monospace}
+.prompt-copy{background:none;border:1px solid var(--border2);border-radius:5px;padding:3px 10px;font-size:11px;color:var(--muted);transition:all .15s}
+.prompt-copy:hover{border-color:var(--green);color:var(--green)}
+.prompt-copy.copied{border-color:var(--green);color:var(--green)}
+.prompt-body{padding:16px;font-size:13.5px;line-height:1.8;color:#C5CAD8;white-space:pre-wrap;word-break:break-word}
+
+.var-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.var-card{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:12px;padding:14px;cursor:pointer;
+  transition:border-color .2s;animation:fadeUp .3s ease;
+}
+.var-card:hover{border-color:var(--accent-ll)}
+.var-card.vc{border-color:var(--green)}
+.var-lbl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:8px}
+.var-card.vc .var-lbl{color:var(--green)}
+.var-txt{font-size:12.5px;line-height:1.65;color:var(--sub)}
+.cur{display:inline-block;width:2px;height:14px;background:var(--accent-l);vertical-align:text-bottom;animation:blink 1s step-start infinite;margin-left:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/*──────────────────────────────────────
+  API KEY BANNER
+──────────────────────────────────────*/
+.api-banner{
+  background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);
+  border-radius:10px;padding:12px 16px;
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.api-banner-icon{font-size:16px}
+.api-banner-txt{font-size:12.5px;color:var(--sub);flex:1;line-height:1.5}
+.api-banner-btn{
+  background:var(--accent);border:none;border-radius:7px;
+  padding:7px 14px;font-size:12.5px;font-weight:600;color:#fff;
+  white-space:nowrap;transition:opacity .2s;
+}
+.api-banner-btn:hover{opacity:.88}
+
+/*──────────────────────────────────────
+  KEY MODAL
+──────────────────────────────────────*/
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  backdrop-filter:blur(8px);z-index:200;
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:18px;width:100%;max-width:440px;
+  transform:translateY(10px);transition:transform .25s;
+}
+.modal-overlay.open .modal{transform:none}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:26px 26px 0}
+.modal-head h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:5px}
+.modal-head p{font-size:13px;color:var(--sub);line-height:1.5}
+.modal-x{background:none;border:none;color:var(--muted);font-size:18px;padding:4px;transition:color .15s;flex-shrink:0;margin-top:-2px}
+.modal-x:hover{color:var(--text)}
+.modal-body{padding:20px 26px 26px;display:flex;flex-direction:column;gap:14px}
+.modal-field{display:flex;flex-direction:column;gap:6px}
+.modal-label{font-size:10.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.key-wrap{position:relative}
+.key-wrap .demo-input{padding-right:40px;font-family:'JetBrains Mono',monospace;font-size:12.5px}
+.key-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:15px;line-height:1}
+.modal-note{background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.15);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--sub);line-height:1.6}
+.modal-note a{color:var(--accent-l)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.modal-cancel{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px 16px;font-size:13.5px;color:var(--sub);transition:all .15s}
+.modal-cancel:hover{border-color:var(--border);color:var(--text)}
+.modal-save{background:var(--accent);border:none;border-radius:8px;padding:10px 20px;font-size:13.5px;font-weight:600;color:#fff;transition:opacity .2s}
+.modal-save:hover{opacity:.88}
+
+/*──────────────────────────────────────
+  PROVIDERS SECTION
+──────────────────────────────────────*/
+.providers-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  margin-top:56px;
+}
+.prov-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px 24px;
+  transition:border-color .2s,transform .2s;
+}
+.prov-card:hover{transform:translateY(-2px)}
+.prov-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.prov-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px}
+.prov-dot{width:8px;height:8px;border-radius:50%}
+.free-badge{font-size:10px;padding:3px 8px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-weight:500;background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.25)}
+.paid-badge{font-size:10px;padding:3px 8px;border-radius:10px;font-family:'JetBrains Mono',monospace;background:var(--surface);color:var(--muted);border:1px solid var(--border2)}
+.prov-desc{font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:14px}
+.prov-models{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+.prov-model{font-size:11.5px;font-family:'JetBrains Mono',monospace;color:var(--muted);display:flex;align-items:center;gap:6px}
+.prov-model::before{content:'';width:3px;height:3px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.prov-link{font-size:12.5px;color:var(--accent-l);display:flex;align-items:center;gap:4px;transition:opacity .15s}
+.prov-link:hover{opacity:.7}
+
+/*──────────────────────────────────────
+  STATS TICKER
+──────────────────────────────────────*/
+.stats-strip{
+  background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:28px 32px;
+}
+.stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.stat-item{text-align:center;padding:8px 20px;position:relative}
+.stat-item:not(:last-child)::after{content:'';position:absolute;right:0;top:10%;height:80%;width:1px;background:var(--border)}
+.stat-num{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;letter-spacing:-1.5px;margin-bottom:4px}
+.stat-label{font-size:12.5px;color:var(--sub)}
+
+/*──────────────────────────────────────
+  TESTIMONIALS
+──────────────────────────────────────*/
+.testi-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px;
+}
+.testi-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:26px 22px;
+}
+.testi-stars{display:flex;gap:3px;margin-bottom:14px}
+.star{color:#FBBF24;font-size:13px}
+.testi-text{font-size:13.5px;color:var(--sub);line-height:1.7;margin-bottom:18px;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:10px}
+.testi-avatar{
+  width:34px;height:34px;border-radius:50%;
+  display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+  font-family:'Syne',sans-serif;
+}
+.testi-name{font-size:13px;font-weight:600}
+.testi-role{font-size:11.5px;color:var(--muted)}
+
+/*──────────────────────────────────────
+  PRICING
+──────────────────────────────────────*/
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  margin-top:56px;align-items:start;
+}
+.price-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:30px 26px;
+}
+.price-card.featured{
+  border-color:var(--accent);
+  background:rgba(99,102,241,.05);
+  position:relative;
+}
+.price-badge{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--accent);color:#fff;
+  font-size:11px;font-weight:600;padding:3px 14px;border-radius:20px;
+  white-space:nowrap;font-family:'JetBrains Mono',monospace;letter-spacing:.5px;
+}
+.price-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px}
+.price-amount{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;letter-spacing:-2px;margin-bottom:4px}
+.price-period{font-size:13px;color:var(--muted)}
+.price-divider{height:1px;background:var(--border);margin:20px 0}
+.price-features{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.price-feat{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--sub)}
+.price-feat-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.price-btn{
+  width:100%;padding:12px;border-radius:10px;font-size:14px;font-weight:600;
+  transition:opacity .2s,transform .1s;
+}
+.price-btn:hover{opacity:.88;transform:translateY(-1px)}
+.price-btn-free{background:var(--surface);border:1px solid var(--border2);color:var(--text)}
+.price-btn-pro{background:var(--accent);border:none;color:#fff}
+
+/*──────────────────────────────────────
+  CTA SECTION
+──────────────────────────────────────*/
+.cta-section{
+  background:var(--bg2);border-top:1px solid var(--border);
+}
+.cta-box{
+  background:linear-gradient(135deg,rgba(99,102,241,.12) 0%,rgba(0,212,170,.08) 100%);
+  border:1px solid rgba(99,102,241,.2);border-radius:24px;
+  padding:80px 48px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-bg-dots{position:absolute;inset:0;pointer-events:none}
+.cta-title{font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,54px);font-weight:800;letter-spacing:-2px;margin-bottom:18px}
+.cta-sub{font-size:16.5px;color:var(--sub);max-width:480px;margin:0 auto 36px;line-height:1.65}
+.cta-actions{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+
+/*──────────────────────────────────────
+  FOOTER
+──────────────────────────────────────*/
+.footer{border-top:1px solid var(--border);padding:56px 32px 32px}
+.footer-inner{max-width:1100px;margin:0 auto}
+.footer-top{display:grid;grid-template-columns:280px 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+.footer-brand-col .brand-name{font-size:18px;margin-bottom:10px;display:block}
+.footer-desc{font-size:13px;color:var(--sub);line-height:1.65;margin-bottom:20px}
+.footer-socials{display:flex;gap:8px}
+.social-btn{
+  width:34px;height:34px;background:var(--surface);border:1px solid var(--border2);
+  border-radius:8px;display:grid;place-items:center;
+  color:var(--muted);font-size:14px;transition:all .15s;
+}
+.social-btn:hover{border-color:var(--border);color:var(--text)}
+.footer-col-title{font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:14px}
+.footer-links{display:flex;flex-direction:column;gap:9px}
+.footer-link{font-size:13.5px;color:var(--sub);transition:color .15s}
+.footer-link:hover{color:var(--text)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:24px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.footer-copy{font-size:12.5px;color:var(--muted)}
+.footer-badge{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.fb-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+/*──────────────────────────────────────
+  TOAST
+──────────────────────────────────────*/
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:300;
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 18px;
+  font-size:13.5px;display:flex;align-items:center;gap:8px;
+  transform:translateY(16px);opacity:0;transition:all .25s;
+  pointer-events:none;min-width:180px;
+}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-color:rgba(16,185,129,.4)}
+.toast.error{border-color:rgba(239,68,68,.4)}
+
+/*──────────────────────────────────────
+  RESPONSIVE
+──────────────────────────────────────*/
+@media(max-width:1024px){
+  .hero-content{grid-template-columns:1fr;text-align:center}
+  .neural-wrap{max-width:380px;margin:0 auto}
+  .hero-sub{margin-left:auto;margin-right:auto}
+  .hero-actions{justify-content:center}
+  .hero-providers{justify-content:center}
+  .features-grid,.providers-grid,.pricing-grid{grid-template-columns:repeat(2,1fr)}
+  .how-steps{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr 1fr}
+  .footer-top{grid-template-columns:1fr 1fr}
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .stat-item:nth-child(2)::after{display:none}
+}
+@media(max-width:700px){
+  .nav-links{display:none}
+  .nav-mobile{display:flex}
+  section{padding:70px 20px}
+  .nav{padding:0 20px}
+  .hero{padding:90px 20px 50px}
+  .features-grid,.providers-grid,.pricing-grid,.testi-grid{grid-template-columns:1fr}
+  .demo-shell{grid-template-columns:1fr}
+  .demo-sidebar{border-right:none;border-bottom:1px solid var(--border)}
+  .var-grid{grid-template-columns:1fr}
+  .footer-top{grid-template-columns:1fr}
+  .cta-box{padding:48px 24px}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  .stat-item::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<!--═══════════════════ NAV ═══════════════════-->
+<nav class="nav" id="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="11" cy="4" r="2.5" fill="#6366F1"/>
+        <circle cx="11" cy="18" r="2.5" fill="#6366F1"/>
+        <circle cx="4" cy="11" r="2.5" fill="#818CF8" opacity=".8"/>
+        <circle cx="18" cy="11" r="2.5" fill="#818CF8" opacity=".8"/>
+        <circle cx="5.5" cy="5.5" r="1.8" fill="#A78BFA" opacity=".6"/>
+        <circle cx="16.5" cy="16.5" r="1.8" fill="#A78BFA" opacity=".6"/>
+        <circle cx="16.5" cy="5.5" r="1.8" fill="#A78BFA" opacity=".6"/>
+        <circle cx="5.5" cy="16.5" r="1.8" fill="#A78BFA" opacity=".6"/>
+        <circle cx="11" cy="11" r="3.5" fill="#6366F1"/>
+        <line x1="11" y1="6.5" x2="5.5" y2="5.5" stroke="#6366F1" stroke-width=".6" opacity=".5"/>
+        <line x1="11" y1="6.5" x2="16.5" y2="5.5" stroke="#6366F1" stroke-width=".6" opacity=".5"/>
+        <line x1="11" y1="15.5" x2="5.5" y2="16.5" stroke="#6366F1" stroke-width=".6" opacity=".5"/>
+        <line x1="11" y1="15.5" x2="16.5" y2="16.5" stroke="#6366F1" stroke-width=".6" opacity=".5"/>
+      </svg>
+    </div>
+    <span class="brand-name syne">Prompt<span>Crafter</span> AI</span>
+  </div>
+  <nav class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#demo">Live demo</a>
+    <a href="#providers">Providers</a>
+    <a href="#pricing">Pricing</a>
+  </nav>
+  <div class="nav-right">
+    <a class="nav-gh" href="https://github.com" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      GitHub
+    </a>
+    <button class="nav-cta" onclick="openModal()">Connect API →</button>
+  </div>
+</nav>
+
+<!--═══════════════════ HERO ═══════════════════-->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <canvas id="bgCanvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:.35"></canvas>
+  </div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="pulse"></span>
+        Open source · Zero server · Any AI API
+      </div>
+      <h1 class="syne">Write prompts that<br/><span class="grad">work everywhere</span></h1>
+      <p class="hero-sub">Connect Claude, Gemini, Groq, GPT, OpenRouter or any custom API. Describe your goal — get a polished, model-ready prompt in seconds. Your key stays in your browser.</p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn-primary">Try live demo →</a>
+        <a href="#how" class="btn-secondary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          How it works
+        </a>
+      </div>
+      <div class="hero-providers">
+        <span class="hero-provider-label">Works with:</span>
+        <span class="hp" style="color:#A78BFA;border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.08)">Claude</span>
+        <span class="hp" style="color:#34D399;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08)">Gemini</span>
+        <span class="hp" style="color:#FB923C;border-color:rgba(251,146,60,.3);background:rgba(251,146,60,.08)">Groq</span>
+        <span class="hp" style="color:#60A5FA;border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.08)">GPT-4</span>
+        <span class="hp" style="color:#F472B6;border-color:rgba(244,114,182,.3);background:rgba(244,114,182,.08)">OpenRouter</span>
+        <span class="hp" style="color:var(--muted);border-color:var(--border2)">+ Any API</span>
+      </div>
+    </div>
+    <div>
+      <div class="neural-wrap">
+        <canvas id="neuralCanvas"></canvas>
+        <div class="neural-overlay">
+          <div class="no-dot"></div>
+          <div class="no-text mono"><span id="overlayText">AI network ready</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ STATS ═══════════════════-->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-num syne grad">6+</div>
+      <div class="stat-label">AI providers supported</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num syne grad">200+</div>
+      <div class="stat-label">Models available</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num syne grad">100%</div>
+      <div class="stat-label">Browser-side privacy</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num syne grad">Free</div>
+      <div class="stat-label">To self-host forever</div>
+    </div>
+  </div>
+</div>
+
+<!--═══════════════════ HOW IT WORKS ═══════════════════-->
+<section class="how-section" id="how">
+  <div class="section-inner">
+    <div class="section-eyebrow">How it works</div>
+    <h2 class="section-title syne">Up and running<br/>in three steps</h2>
+    <p class="section-sub">No installation, no backend, no data collection. Just open the page and connect your key.</p>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="step-num mono">01</div>
+        <div class="step-title syne">Get a free API key</div>
+        <p class="step-desc">Gemini and Groq offer completely free tiers — no credit card required. Sign up in under 60 seconds and copy your key.</p>
+        <div class="step-links">
+          <a class="step-link" href="https://aistudio.google.com" target="_blank">→ Gemini (free forever)</a>
+          <a class="step-link" href="https://console.groq.com" target="_blank">→ Groq (free, ultra-fast)</a>
+          <a class="step-link" href="https://openrouter.ai" target="_blank">→ OpenRouter (200+ models)</a>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="step-num mono">02</div>
+        <div class="step-title syne">Connect your provider</div>
+        <p class="step-desc">Pick your AI provider from the selector, click "Connect API", paste your key. It saves to your browser's localStorage — never leaves your device.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-num mono">03</div>
+        <div class="step-title syne">Generate and copy</div>
+        <p class="step-desc">Describe your goal, choose tone and detail level, hit Generate. Copy the main prompt or any of the two variations in one click.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ FEATURES ═══════════════════-->
+<section id="features">
+  <div class="section-inner">
+    <div class="section-eyebrow">Features</div>
+    <h2 class="section-title syne">Everything you need<br/>to write better prompts</h2>
+    <p class="section-sub">PromptCrafter is built around one idea: your prompts should work the first time.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title syne">Any AI, one interface</div>
+        <p class="feat-desc">Switch between Claude, Gemini, Groq, GPT-4, OpenRouter, or any OpenAI-compatible endpoint. Each provider stores its own key.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎯</div>
+        <div class="feat-title syne">Goal-first prompting</div>
+        <p class="feat-desc">Describe what you want to achieve. PromptCrafter reverse-engineers the ideal prompt structure, tone, and context automatically.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">✦</div>
+        <div class="feat-title syne">Smart variations</div>
+        <p class="feat-desc">Every generation includes two meaningfully different variations — not paraphrases. Role-play framing, direct style, structured output, or image-gen descriptors.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔐</div>
+        <div class="feat-title syne">Zero-server privacy</div>
+        <p class="feat-desc">Your API key lives in localStorage. Requests go directly from your browser to the AI provider — no proxy, no middleman, no tracking.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📂</div>
+        <div class="feat-title syne">Open source</div>
+        <p class="feat-desc">MIT licensed. A single HTML file you can download, self-host, fork, and extend. No build step, no npm, no complexity.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📱</div>
+        <div class="feat-title syne">Works everywhere</div>
+        <p class="feat-desc">Fully responsive. Works on desktop, tablet, and mobile. Open on your phone's browser — no app install needed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ LIVE DEMO ═══════════════════-->
+<section class="demo-section" id="demo">
+  <div class="section-inner">
+    <div class="section-eyebrow">Live demo</div>
+    <h2 class="section-title syne">Try it right now</h2>
+    <p class="section-sub">Connect your API key above, then describe your goal below.</p>
+
+    <div class="api-banner" id="apiBanner" style="margin-top:28px">
+      <span class="api-banner-icon">🔑</span>
+      <span class="api-banner-txt">Connect an API key to generate prompts. Gemini and Groq are free — no credit card needed.</span>
+      <button class="api-banner-btn" onclick="openModal()">Connect API</button>
+    </div>
+
+    <div class="demo-shell" style="margin-top:16px">
+      <div class="demo-sidebar">
+        <div>
+          <div class="demo-field-label">Provider</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="provGrid">
+            <button class="chip on" data-prov="claude" onclick="selectProv('claude',this)">Claude</button>
+            <button class="chip" data-prov="gemini" onclick="selectProv('gemini',this)">Gemini</button>
+            <button class="chip" data-prov="groq" onclick="selectProv('groq',this)">Groq</button>
+            <button class="chip" data-prov="openai" onclick="selectProv('openai',this)">GPT / OpenAI</button>
+            <button class="chip" data-prov="openrouter" onclick="selectProv('openrouter',this)">OpenRouter</button>
+            <button class="chip" data-prov="custom" onclick="selectProv('custom',this)">Custom</button>
+          </div>
+        </div>
+        <div>
+          <div class="demo-field-label">Model</div>
+          <select class="demo-select" id="modelSel"></select>
+        </div>
+        <div>
+          <div class="demo-field-label">Your goal</div>
+          <textarea class="demo-textarea" id="goalInput" placeholder="e.g. Write a cold email to a startup founder asking for a 15-min call…"></textarea>
+        </div>
+        <div>
+          <div class="demo-field-label">Type</div>
+          <div class="chip-group" id="typeChips">
+            <div class="chip on" data-v="General">General</div>
+            <div class="chip" data-v="Creative">Creative</div>
+            <div class="chip" data-v="Coding">Coding</div>
+            <div class="chip" data-v="Research">Research</div>
+            <div class="chip" data-v="Business">Business</div>
+            <div class="chip" data-v="Marketing">Marketing</div>
+            <div class="chip" data-v="Image Gen">Image Gen</div>
+          </div>
+        </div>
+        <div>
+          <div class="demo-field-label">Tone</div>
+          <div class="chip-group" id="toneChips">
+            <div class="chip on" data-v="Professional">Professional</div>
+            <div class="chip" data-v="Casual">Casual</div>
+            <div class="chip" data-v="Technical">Technical</div>
+            <div class="chip" data-v="Persuasive">Persuasive</div>
+            <div class="chip" data-v="Concise">Concise</div>
+          </div>
+        </div>
+        <div>
+          <div class="demo-field-label">Detail</div>
+          <div class="chip-group" id="detailChips">
+            <div class="chip" data-v="Brief">Brief</div>
+            <div class="chip on" data-v="Balanced">Balanced</div>
+            <div class="chip" data-v="Detailed">Detailed</div>
+            <div class="chip" data-v="Step-by-step">Step-by-step</div>
+          </div>
+        </div>
+        <div>
+          <div class="demo-field-label">Extra context <span style="font-size:10px;color:var(--muted);text-transform:none;letter-spacing:0;font-family:inherit">(optional)</span></div>
+          <textarea class="demo-textarea" id="ctxInput" style="height:60px" placeholder="Audience, constraints, examples…"></textarea>
+        </div>
+        <button class="demo-gen-btn" id="genBtn" onclick="generate()">✦ Generate Prompt</button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;font-family:'JetBrains Mono',monospace">Ctrl + Enter to generate</p>
+      </div>
+
+      <div class="demo-output" id="demoOutput">
+        <div class="demo-topbar">
+          <div class="demo-status">
+            <div class="demo-sdot" id="sdot"></div>
+            <span class="demo-stxt" id="stxt">Connect an API key to get started</span>
+          </div>
+          <div id="copyMainBtn" style="display:none">
+            <button class="demo-copy-btn" onclick="copyMain()" id="cmb">Copy prompt</button>
+          </div>
+        </div>
+
+        <div class="demo-placeholder" id="demoPlaceholder">
+          <div class="demo-ph-icon">✦</div>
+          <div class="demo-ph-title">Your prompt appears here</div>
+          <div class="demo-ph-sub">Fill in the form and click Generate Prompt</div>
+        </div>
+
+        <div id="demoResult" style="display:none;display:flex;flex-direction:column;gap:14px">
+          <div class="prompt-card" id="mainCard">
+            <div class="prompt-card-head">
+              <span class="prompt-card-label">Main prompt</span>
+              <button class="prompt-copy" id="mainCopy" onclick="copyMain()">Copy</button>
+            </div>
+            <div class="prompt-body" id="mainText"></div>
+          </div>
+          <div id="varSection" style="display:none">
+            <p style="font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:10px">Variations — click to copy</p>
+            <div class="var-grid" id="varGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ PROVIDERS ═══════════════════-->
+<section id="providers">
+  <div class="section-inner">
+    <div class="section-eyebrow">Supported providers</div>
+    <h2 class="section-title syne">Connect any AI.<br/>Keep full control.</h2>
+    <p class="section-sub">Every provider stores its key separately. Switch between them without losing access.</p>
+    <div class="providers-grid">
+      <div class="prov-card" style="border-color:rgba(167,139,250,.25)">
+        <div class="prov-header">
+          <div class="prov-name syne"><div class="prov-dot" style="background:#A78BFA"></div>Claude</div>
+          <span class="paid-badge">$5 free credit</span>
+        </div>
+        <p class="prov-desc">Anthropic's Claude is best-in-class for nuanced, structured, and long-context prompts.</p>
+        <div class="prov-models">
+          <span class="prov-model">claude-sonnet-4-6</span>
+          <span class="prov-model">claude-haiku-4-5</span>
+          <span class="prov-model">claude-opus-4-6</span>
+        </div>
+        <a class="prov-link" href="https://console.anthropic.com" target="_blank">Get API key →</a>
+      </div>
+      <div class="prov-card" style="border-color:rgba(52,211,153,.25)">
+        <div class="prov-header">
+          <div class="prov-name syne"><div class="prov-dot" style="background:#34D399"></div>Gemini</div>
+          <span class="free-badge">Free forever</span>
+        </div>
+        <p class="prov-desc">Google's Gemini offers the most generous free tier — 15 req/min, no credit card.</p>
+        <div class="prov-models">
+          <span class="prov-model">gemini-2.0-flash</span>
+          <span class="prov-model">gemini-1.5-pro</span>
+          <span class="prov-model">gemini-2.5-flash</span>
+        </div>
+        <a class="prov-link" href="https://aistudio.google.com" target="_blank">Get API key →</a>
+      </div>
+      <div class="prov-card" style="border-color:rgba(251,146,60,.25)">
+        <div class="prov-header">
+          <div class="prov-name syne"><div class="prov-dot" style="background:#FB923C"></div>Groq</div>
+          <span class="free-badge">Free forever</span>
+        </div>
+        <p class="prov-desc">Ultra-fast LPU inference. Free Llama and Mixtral models with 14,400 req/day.</p>
+        <div class="prov-models">
+          <span class="prov-model">llama-3.3-70b</span>
+          <span class="prov-model">llama-3.1-8b-instant</span>
+          <span class="prov-model">mixtral-8x7b</span>
+        </div>
+        <a class="prov-link" href="https://console.groq.com" target="_blank">Get API key →</a>
+      </div>
+      <div class="prov-card" style="border-color:rgba(96,165,250,.25)">
+        <div class="prov-header">
+          <div class="prov-name syne"><div class="prov-dot" style="background:#60A5FA"></div>GPT / OpenAI</div>
+          <span class="paid-badge">Pay as you go</span>
+        </div>
+        <p class="prov-desc">OpenAI's GPT-4o and GPT-4o Mini — industry standard with strong reasoning.</p>
+        <div class="prov-models">
+          <span class="prov-model">gpt-4o</span>
+          <span class="prov-model">gpt-4o-mini</span>
+          <span class="prov-model">gpt-4-turbo</span>
+        </div>
+        <a class="prov-link" href="https://platform.openai.com" target="_blank">Get API key →</a>
+      </div>
+      <div class="prov-card" style="border-color:rgba(244,114,182,.25)">
+        <div class="prov-header">
+          <div class="prov-name syne"><div class="prov-dot" style="background:#F472B6"></div>OpenRouter</div>
+          <span class="free-badge">Many free models</span>
+        </div>
+        <p class="prov-desc">One key, 200+ models. DeepSeek, Llama, Gemma, Claude, GPT — all in one place.</p>
+        <div class="prov-models">
+          <span class="prov-model">deepseek/deepseek-chat</span>
+          <span class="prov-model">meta-llama/llama-3.3-70b</span>
+          <span class="prov-model">google/gemma-3-27b</span>
+        </div>
+        <a class="prov-link" href="https://openrouter.ai" target="_blank">Get API key →</a>
+      </div>
+      <div class="prov-card" style="border-color:rgba(148,163,184,.2)">
+        <div class="prov-header">
+          <div class="prov-name syne"><div class="prov-dot" style="background:#94A3B8"></div>Custom API</div>
+          <span class="paid-badge">Any endpoint</span>
+        </div>
+        <p class="prov-desc">Any OpenAI-compatible endpoint. Ollama, LM Studio, Together AI, Fireworks, Anyscale and more.</p>
+        <div class="prov-models">
+          <span class="prov-model">localhost (Ollama)</span>
+          <span class="prov-model">LM Studio</span>
+          <span class="prov-model">Together AI</span>
+        </div>
+        <a class="prov-link" href="#demo">Configure in demo →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ TESTIMONIALS ═══════════════════-->
+<section style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="section-inner">
+    <div class="section-eyebrow">What people say</div>
+    <h2 class="section-title syne">Used by developers,<br/>writers, and builders</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Finally a prompt tool that works with every API. I switched from Claude to Gemini for free usage and didn't have to change anything else."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:rgba(99,102,241,.15);color:#818CF8">AR</div>
+          <div><div class="testi-name">Arjun R.</div><div class="testi-role">Full-stack developer</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The variation feature is what got me. Getting three different angles on the same prompt in one click saves me 20 minutes every morning."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:rgba(52,211,153,.15);color:#34D399">SP</div>
+          <div><div class="testi-name">Shreya P.</div><div class="testi-role">Content strategist</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I love that my API key never leaves my browser. I was skeptical but checked the network tab — it goes straight to Anthropic. Genuinely private."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:rgba(251,146,60,.15);color:#FB923C">KM</div>
+          <div><div class="testi-name">Karan M.</div><div class="testi-role">Security engineer</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ PRICING ═══════════════════-->
+<section id="pricing">
+  <div class="section-inner">
+    <div class="section-eyebrow">Pricing</div>
+    <h2 class="section-title syne">Honest pricing.<br/>No surprises.</h2>
+    <p class="section-sub">PromptCrafter is free and open source. You only pay for your AI API usage — directly to the provider.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-name syne">Self-hosted</div>
+        <div class="price-amount syne">Free</div>
+        <div class="price-period">forever · MIT license</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Download single HTML file</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>All 6 AI providers</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Full source code</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Host anywhere</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Fork and modify</div>
+        </div>
+        <button class="price-btn price-btn-free" onclick="window.open('https://github.com','_blank')">Download from GitHub</button>
+      </div>
+      <div class="price-card featured">
+        <div class="price-badge">Most popular</div>
+        <div class="price-name syne">Use on this site</div>
+        <div class="price-amount syne">Free</div>
+        <div class="price-period">just bring your API key</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>No install required</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Always up to date</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Works on mobile</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>Key stored locally</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:var(--green)">✓</span>All providers included</div>
+        </div>
+        <button class="price-btn price-btn-pro" onclick="openModal()">Connect API key →</button>
+      </div>
+      <div class="price-card">
+        <div class="price-name syne">API costs only</div>
+        <div class="price-amount syne" style="font-size:28px;letter-spacing:-1px">Pay-per-use</div>
+        <div class="price-period">charged by your AI provider</div>
+        <div class="price-divider"></div>
+        <div class="price-features">
+          <div class="price-feat"><span class="price-feat-icon" style="color:#34D399">✓</span>Gemini — free tier</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:#34D399">✓</span>Groq — free tier</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:#34D399">✓</span>OpenRouter — free models</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:#FBBF24">~</span>Claude — ~$0.001/prompt</div>
+          <div class="price-feat"><span class="price-feat-icon" style="color:#FBBF24">~</span>GPT-4o — ~$0.002/prompt</div>
+        </div>
+        <a class="price-btn price-btn-free" href="#providers" style="display:block;text-align:center;line-height:1">View all providers</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ CTA ═══════════════════-->
+<section class="cta-section">
+  <div class="section-inner">
+    <div class="cta-box">
+      <h2 class="cta-title syne">Ready to write<br/><span class="grad">better prompts?</span></h2>
+      <p class="cta-sub">Get started free in under 2 minutes. No install, no account — just connect your API key and start generating.</p>
+      <div class="cta-actions">
+        <button class="btn-primary" onclick="openModal();document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Connect API key →</button>
+        <a class="btn-secondary" href="https://github.com" target="_blank">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          Star on GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--═══════════════════ FOOTER ═══════════════════-->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <span class="brand-name syne">Prompt<span>Crafter</span> AI</span>
+        <p class="footer-desc">The universal AI prompt writer. Works with any model, any provider. Free, open source, and private by design.</p>
+        <div class="footer-socials">
+          <a class="social-btn" href="https://github.com" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Product</div>
+        <div class="footer-links">
+          <a class="footer-link" href="#how">How it works</a>
+          <a class="footer-link" href="#features">Features</a>
+          <a class="footer-link" href="#demo">Live demo</a>
+          <a class="footer-link" href="#pricing">Pricing</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Providers</div>
+        <div class="footer-links">
+          <a class="footer-link" href="https://console.anthropic.com" target="_blank">Claude API</a>
+          <a class="footer-link" href="https://aistudio.google.com" target="_blank">Gemini API</a>
+          <a class="footer-link" href="https://console.groq.com" target="_blank">Groq API</a>
+          <a class="footer-link" href="https://platform.openai.com" target="_blank">OpenAI API</a>
+          <a class="footer-link" href="https://openrouter.ai" target="_blank">OpenRouter</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Open source</div>
+        <div class="footer-links">
+          <a class="footer-link" href="https://github.com" target="_blank">GitHub repo</a>
+          <a class="footer-link" href="https://github.com" target="_blank">MIT License</a>
+          <a class="footer-link" href="https://github.com" target="_blank">Contribute</a>
+          <a class="footer-link" href="https://github.com" target="_blank">Report a bug</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 PromptCrafter AI · MIT License · promptcrafterAI.com</span>
+      <div class="footer-badge">
+        <div class="fb-dot"></div>
+        Your key never leaves your browser
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!--═══════════════════ KEY MODAL ═══════════════════-->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlay(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 class="syne" id="modalTitle">Connect Claude API</h3>
+        <p id="modalSub">Stored in your browser only — never sent to any server.</p>
+      </div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <div class="modal-label">API Key</div>
+        <div class="key-wrap">
+          <input type="password" class="demo-input" id="keyInput" placeholder="Paste your API key…" autocomplete="off"/>
+          <button class="key-eye" onclick="toggleEye()" id="eyeBtn">👁</button>
+        </div>
+      </div>
+      <div class="modal-field" id="customUrlField" style="display:none">
+        <div class="modal-label">Base URL</div>
+        <input type="text" class="demo-input" id="customUrl" placeholder="https://api.yourprovider.com/v1"/>
+      </div>
+      <div class="modal-note" id="modalNote">Get your free key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. New accounts receive $5 free credit.</div>
+      <div class="modal-actions">
+        <button class="modal-cancel" onclick="clearKey()">Remove key</button>
+        <button class="modal-save" onclick="saveKey()">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--═══════════════════ TOAST ═══════════════════-->
+<div class="toast" id="toast"></div>
+
+<script>
+/*──────────────────────────────────────
+  PROVIDERS CONFIG
+──────────────────────────────────────*/
+const PROVIDERS={
+  claude:{
+    name:"Claude (Anthropic)",
+    placeholder:"sk-ant-api03-…",
+    prefix:"sk-ant-",
+    note:`Get your key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>. New accounts receive $5 free credit.`,
+    models:[
+      {id:"claude-sonnet-4-6",label:"Claude Sonnet 4.6"},
+      {id:"claude-haiku-4-5-20251001",label:"Claude Haiku 4.5 (fast)"},
+      {id:"claude-opus-4-6",label:"Claude Opus 4.6"},
+    ],
+    build(k,m,sys,usr){
+      return{
+        url:"https://api.anthropic.com/v1/messages",
+        headers:{"Content-Type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+        body:{model:m,max_tokens:1000,system:sys,messages:[{role:"user",content:usr}]}
+      }
+    },
+    parse(d){if(d.error)throw new Error(d.error.message);return d.content?.map(b=>b.text||"").join("")||""}
+  },
+  gemini:{
+    name:"Gemini (Google)",
+    placeholder:"AIza…",
+    prefix:"AIza",
+    note:`<strong>Free forever — no credit card!</strong><br/>Get your key at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>.`,
+    models:[
+      {id:"gemini-2.0-flash",label:"Gemini 2.0 Flash (free, fast)"},
+      {id:"gemini-1.5-pro",label:"Gemini 1.5 Pro"},
+    ],
+    build(k,m,sys,usr){
+      return{
+        url:`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`,
+        headers:{"Content-Type":"application/json"},
+        body:{system_instruction:{parts:[{text:sys}]},contents:[{role:"user",parts:[{text:usr}]}],generationConfig:{maxOutputTokens:1000}}
+      }
+    },
+    parse(d){if(d.error)throw new Error(d.error.message);return d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||""}
+  },
+  groq:{
+    name:"Groq",
+    placeholder:"gsk_…",
+    prefix:"gsk_",
+    note:`<strong>Free forever!</strong> Get your key at <a href="https://console.groq.com" target="_blank">console.groq.com</a>.`,
+    models:[
+      {id:"llama-3.3-70b-versatile",label:"Llama 3.3 70B (free)"},
+      {id:"llama-3.1-8b-instant",label:"Llama 3.1 8B (free, fastest)"},
+      {id:"mixtral-8x7b-32768",label:"Mixtral 8x7B (free)"},
+    ],
+    build(k,m,sys,usr){
+      return{
+        url:"https://api.groq.com/openai/v1/chat/completions",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+k},
+        body:{model:m,max_tokens:1000,messages:[{role:"system",content:sys},{role:"user",content:usr}]}
+      }
+    },
+    parse(d){if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||""}
+  },
+  openai:{
+    name:"OpenAI / GPT",
+    placeholder:"sk-proj-…",
+    prefix:"sk-",
+    note:`Get your key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>.`,
+    models:[
+      {id:"gpt-4o-mini",label:"GPT-4o Mini (cheap, fast)"},
+      {id:"gpt-4o",label:"GPT-4o"},
+    ],
+    build(k,m,sys,usr){
+      return{
+        url:"https://api.openai.com/v1/chat/completions",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+k},
+        body:{model:m,max_tokens:1000,messages:[{role:"system",content:sys},{role:"user",content:usr}]}
+      }
+    },
+    parse(d){if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||""}
+  },
+  openrouter:{
+    name:"OpenRouter",
+    placeholder:"sk-or-v1-…",
+    prefix:"sk-or-",
+    note:`One key for 200+ models. Get yours at <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>.`,
+    models:[
+      {id:"deepseek/deepseek-chat",label:"DeepSeek Chat (free)"},
+      {id:"meta-llama/llama-3.3-70b-instruct",label:"Llama 3.3 70B (free)"},
+      {id:"google/gemma-3-27b-it",label:"Gemma 3 27B (free)"},
+    ],
+    build(k,m,sys,usr){
+      return{
+        url:"https://openrouter.ai/api/v1/chat/completions",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+k,"HTTP-Referer":window.location.href,"X-Title":"PromptCrafter AI"},
+        body:{model:m,max_tokens:1000,messages:[{role:"system",content:sys},{role:"user",content:usr}]}
+      }
+    },
+    parse(d){if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||""}
+  },
+  custom:{
+    name:"Custom API",
+    placeholder:"Your API key (or leave blank for Ollama)…",
+    prefix:"",
+    note:`Any OpenAI-compatible endpoint. Works with Ollama, LM Studio, Together AI and more.`,
+    models:[{id:"custom-model",label:"Your model ID (edit in URL field)"}],
+    build(k,m,sys,usr,base){
+      const url=(base||"http://localhost:11434/v1")+"/chat/completions";
+      return{
+        url,
+        headers:{"Content-Type":"application/json",...(k?{"Authorization":"Bearer "+k}:{})},
+        body:{model:m,max_tokens:1000,messages:[{role:"system",content:sys},{role:"user",content:usr}]}
+      }
+    },
+    parse(d){if(d.error)throw new Error(d.error.message);return d.choices?.[0]?.message?.content||d.content?.map?.(b=>b.text||"").join("")||""}
+  }
+};
+
+/*──────────────────────────────────────
+  STATE
+──────────────────────────────────────*/
+let curProv="claude",generating=false;
+
+function getKey(p){return localStorage.getItem("pc_key_"+p)||""}
+function setKey(p,v){localStorage.setItem("pc_key_"+p,v)}
+function removeKey(p){localStorage.removeItem("pc_key_"+p)}
+function getChip(id){return document.querySelector("#"+id+" .chip.on")?.dataset.v||""}
+
+/*──────────────────────────────────────
+  PROVIDER SWITCH
+──────────────────────────────────────*/
+function selectProv(id,btn){
+  curProv=id;
+  document.querySelectorAll("#provGrid .chip").forEach(c=>c.classList.remove("on"));
+  btn.classList.add("on");
+  const p=PROVIDERS[id];
+  const sel=document.getElementById("modelSel");
+  sel.innerHTML="";
+  p.models.forEach(m=>{const o=document.createElement("option");o.value=m.id;o.textContent=m.label;sel.appendChild(o)});
+  const customF=document.getElementById("customUrlField");
+  if(customF)customF.style.display=id==="custom"?"flex":"none";
+  updateKeyStatus();
+}
+
+function updateKeyStatus(){
+  const has=!!getKey(curProv);
+  const dot=document.getElementById("sdot");
+  const txt=document.getElementById("stxt");
+  if(has){dot.className="demo-sdot";txt.textContent="Ready — describe your goal and generate"}
+  else{dot.className="demo-sdot";txt.textContent="Connect an API key to get started"}
+  const banner=document.getElementById("apiBanner");
+  if(banner)banner.style.display=has?"none":"flex";
+}
+
+/*──────────────────────────────────────
+  MODAL
+──────────────────────────────────────*/
+function openModal(){
+  const p=PROVIDERS[curProv];
+  document.getElementById("modalTitle").textContent="Connect "+p.name;
+  document.getElementById("modalNote").innerHTML=p.note;
+  document.getElementById("keyInput").placeholder=p.placeholder;
+  document.getElementById("keyInput").value=getKey(curProv);
+  const cf=document.getElementById("customUrlField");
+  if(cf)cf.style.display=curProv==="custom"?"flex":"none";
+  document.getElementById("modalOverlay").classList.add("open");
+  setTimeout(()=>document.getElementById("keyInput").focus(),200);
+}
+function closeModal(){document.getElementById("modalOverlay").classList.remove("open")}
+function handleOverlay(e){if(e.target===document.getElementById("modalOverlay"))closeModal()}
+function toggleEye(){const i=document.getElementById("keyInput");i.type=i.type==="password"?"text":"password"}
+function saveKey(){
+  const v=document.getElementById("keyInput").value.trim();
+  const p=PROVIDERS[curProv];
+  if(!v&&curProv!=="custom"){showToast("⚠ Paste your API key first","error");return}
+  if(p.prefix&&v&&!v.startsWith(p.prefix)){showToast(`⚠ Key should start with "${p.prefix}"`,"error");return}
+  if(v)setKey(curProv,v);
+  const cu=document.getElementById("customUrl")?.value?.trim();
+  if(cu)localStorage.setItem("pc_custom_url",cu);
+  closeModal();updateKeyStatus();
+  showToast("✓ "+p.name+" connected","success");
+}
+function clearKey(){removeKey(curProv);document.getElementById("keyInput").value="";closeModal();updateKeyStatus();showToast("Key removed","")}
+
+/*──────────────────────────────────────
+  CHIPS
+──────────────────────────────────────*/
+["typeChips","toneChips","detailChips"].forEach(id=>{
+  document.getElementById(id)?.querySelectorAll(".chip").forEach(chip=>{
+    chip.addEventListener("click",()=>{
+      document.getElementById(id).querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));
+      chip.classList.add("on");
+    });
+  });
+});
+
+/*──────────────────────────────────────
+  GENERATE
+──────────────────────────────────────*/
+async function generate(){
+  if(generating)return;
+  const goal=document.getElementById("goalInput").value.trim();
+  if(!goal){
+    const el=document.getElementById("goalInput");
+    el.style.borderColor="var(--red)";el.focus();
+    setTimeout(()=>el.style.borderColor="",1600);
+    showToast("⚠ Describe your goal first","error");return;
+  }
+  const key=getKey(curProv);
+  if(!key&&curProv!=="custom"){openModal();return}
+
+  const prov=PROVIDERS[curProv];
+  const model=document.getElementById("modelSel").value;
+  const type=getChip("typeChips"),tone=getChip("toneChips"),detail=getChip("detailChips");
+  const ctx=document.getElementById("ctxInput").value.trim();
+  const customUrl=document.getElementById("customUrl")?.value?.trim()||localStorage.getItem("pc_custom_url")||"";
+
+  generating=true;
+  const btn=document.getElementById("genBtn");
+  btn.disabled=true;btn.textContent="⏳ Generating…";
+  setStatus("running","Generating your prompt…");
+  showOutputArea();
+
+  const sys=`You are an expert prompt engineer. Write highly effective, immediately usable prompts.
+Output ONLY valid JSON — no markdown, no fences, no extra text:
+{"mainPrompt":"...","variations":[{"label":"Variation A","text":"..."},{"label":"Variation B","text":"..."}]}
+Rules: mainPrompt must be complete and ready to paste. Tailor for ${prov.name}. Tone: ${tone}. Detail: ${detail}. Variations must be meaningfully different. Output JSON only.`;
+
+  const usr=`Goal: ${goal}\nType: ${type}\nTone: ${tone}\nDetail: ${detail}\nTarget: ${model}${ctx?"\nContext: "+ctx:""}`;
+
+  try{
+    const req=prov.build(key,model,sys,usr,customUrl);
+    const res=await fetch(req.url,{method:"POST",headers:req.headers,body:JSON.stringify(req.body)});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e?.error?.message||`HTTP ${res.status}`)}
+    const data=await res.json();
+    const raw=prov.parse(data);
+    const clean=raw.replace(/```json|```/gi,"").trim();
+    let parsed;
+    try{parsed=JSON.parse(clean)}catch{parsed={mainPrompt:raw,variations:[]}}
+    await typeText("mainText",parsed.mainPrompt||raw);
+    if(parsed.variations?.length){
+      const grid=document.getElementById("varGrid");
+      grid.innerHTML="";
+      parsed.variations.forEach((v,i)=>{
+        const card=document.createElement("div");
+        card.className="var-card";
+        card.innerHTML=`<div class="var-lbl">${v.label||"Variation "+(i+1)}</div><div class="var-txt">${v.text}</div>`;
+        card.onclick=()=>{
+          navigator.clipboard.writeText(v.text).catch(()=>{});
+          card.classList.add("vc");
+          card.querySelector(".var-lbl").textContent="✓ Copied!";
+          setTimeout(()=>{card.classList.remove("vc");card.querySelector(".var-lbl").textContent=v.label||"Variation "+(i+1);},1500);
+        };
+        grid.appendChild(card);
+      });
+      document.getElementById("varSection").style.display="block";
+    }
+    setStatus("ok","Prompt ready — click a variation to copy");
+    showToast("✓ Prompt generated!","success");
+  }catch(err){
+    document.getElementById("mainText").textContent="⚠ "+err.message;
+    setStatus("err","Error — "+err.message.slice(0,60));
+    showToast("⚠ "+err.message.slice(0,80),"error");
+  }finally{
+    generating=false;btn.disabled=false;btn.textContent="✦ Generate Prompt";
+  }
+}
+
+function showOutputArea(){
+  document.getElementById("demoPlaceholder").style.display="none";
+  document.getElementById("demoResult").style.display="flex";
+  document.getElementById("mainText").innerHTML='<span class="cur"></span>';
+  document.getElementById("varSection").style.display="none";
+  document.getElementById("varGrid").innerHTML="";
+  document.getElementById("copyMainBtn").style.display="block";
+}
+
+function setStatus(state,text){
+  const dot=document.getElementById("sdot");
+  dot.className="demo-sdot"+(state?" "+state:"");
+  document.getElementById("stxt").textContent=text;
+}
+
+function typeText(elId,text){
+  return new Promise(resolve=>{
+    const el=document.getElementById(elId);el.innerHTML="";
+    const cur=document.createElement("span");cur.className="cur";el.appendChild(cur);
+    let i=0;const speed=Math.max(5,Math.min(20,Math.round(3000/(text.length||1))));
+    const iv=setInterval(()=>{
+      el.insertBefore(document.createTextNode(text[i]||""),cur);i++;
+      if(i>=text.length){clearInterval(iv);cur.remove();resolve();}
+    },speed);
+  });
+}
+
+function copyMain(){
+  const text=document.getElementById("mainText").textContent;
+  if(!text||text.startsWith("⚠"))return;
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const btn=document.getElementById("mainCopy");const orig=btn.textContent;
+  btn.textContent="✓ Copied!";btn.classList.add("copied");
+  setTimeout(()=>{btn.textContent=orig;btn.classList.remove("copied");},1500);
+  showToast("✓ Copied!","success");
+}
+
+/*──────────────────────────────────────
+  TOAST
+──────────────────────────────────────*/
+let toastT;
+function showToast(msg,type=""){
+  const el=document.getElementById("toast");
+  el.textContent=msg;el.className="toast show"+(type?" "+type:"");
+  clearTimeout(toastT);toastT=setTimeout(()=>el.className="toast",2800);
+}
+
+/*──────────────────────────────────────
+  KEYBOARD
+──────────────────────────────────────*/
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter")generate();
+  if(e.key==="Escape")closeModal();
+});
+
+/*──────────────────────────────────────
+  NEURAL CANVAS
+──────────────────────────────────────*/
+function initNeural(){
+  const canvas=document.getElementById("neuralCanvas");
+  if(!canvas)return;
+  const wrap=canvas.parentElement;
+  const W=wrap.offsetWidth||460,H=wrap.offsetHeight||460;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  const cx=W/2,cy=H/2;
+  const nodes=[];
+  const rings=[
+    {r:30,n:1,color:"#6366F1"},
+    {r:90,n:6,color:"#818CF8"},
+    {r:160,n:10,color:"#A78BFA"},
+    {r:210,n:8,color:"#4A5270"}
+  ];
+  rings.forEach(ring=>{
+    for(let i=0;i<ring.n;i++){
+      const a=(i/ring.n)*Math.PI*2-Math.PI/2;
+      nodes.push({x:cx+Math.cos(a)*ring.r,y:cy+Math.sin(a)*ring.r,r:ring.r,color:ring.color,phase:Math.random()*Math.PI*2,baseAlpha:.4+(Math.random()*.3)});
+    }
+  });
+  const pulses=[];
+  let frame=0;
+  function spawnPulse(){
+    const src=nodes[Math.floor(Math.random()*(nodes.length-1))+1];
+    const dst=nodes[0];
+    pulses.push({x:src.x,y:src.y,tx:dst.x,ty:dst.y,p:0,speed:.015+Math.random()*.02,color:src.color});
+  }
+  setInterval(spawnPulse,600);
+  const overlayTexts=["Generating prompt…","Connecting to Gemini…","Tailoring tone…","Crafting variations…","AI network active","Prompt ready ✓"];
+  let oti=0;
+  setInterval(()=>{oti=(oti+1)%overlayTexts.length;const el=document.getElementById("overlayText");if(el)el.textContent=overlayTexts[oti];},2200);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const t=frame*0.012;
+    nodes.forEach(nd=>{
+      nodes.forEach(nd2=>{
+        const dx=nd.x-nd2.x,dy=nd.y-nd2.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120&&d>0){
+          ctx.strokeStyle=`rgba(99,102,241,${.06*(1-d/120)})`;
+          ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(nd.x,nd.y);ctx.lineTo(nd2.x,nd2.y);ctx.stroke();
+        }
+      });
+    });
+    pulses.forEach((p,i)=>{
+      p.p+=p.speed;
+      const px=p.x+(p.tx-p.x)*p.p,py=p.y+(p.ty-p.y)*p.p;
+      ctx.fillStyle=p.color;ctx.globalAlpha=1-p.p;
+      ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=1;
+      if(p.p>=1)pulses.splice(i,1);
+    });
+    nodes.forEach(nd=>{
+      const a=nd.baseAlpha+(Math.sin(t+nd.phase)*.2);
+      ctx.globalAlpha=Math.max(0.1,a);
+      ctx.fillStyle=nd.color;
+      ctx.beginPath();ctx.arc(nd.x,nd.y,nd.r===30?7:nd.r<100?4.5:nd.r<170?3.5:2.5,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=1;
+    });
+    frame++;requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/*──────────────────────────────────────
+  BACKGROUND DOTS
+──────────────────────────────────────*/
+function initBg(){
+  const canvas=document.getElementById("bgCanvas");if(!canvas)return;
+  const W=canvas.parentElement.offsetWidth,H=canvas.parentElement.offsetHeight;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext("2d");
+  const dots=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.5,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    dots.forEach(d=>{
+      d.x+=d.vx;d.y+=d.vy;
+      if(d.x<0||d.x>W)d.vx*=-1;
+      if(d.y<0||d.y>H)d.vy*=-1;
+      ctx.fillStyle="rgba(99,102,241,.6)";ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();
+    });
+    dots.forEach(d1=>{
+      dots.forEach(d2=>{
+        const dx=d1.x-d2.x,dy=d1.y-d2.y,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<120){ctx.strokeStyle=`rgba(99,102,241,${.08*(1-dist/120)})`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(d1.x,d1.y);ctx.lineTo(d2.x,d2.y);ctx.stroke();}
+      });
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+/*──────────────────────────────────────
+  INIT
+──────────────────────────────────────*/
+window.addEventListener("DOMContentLoaded",()=>{
+  selectProv("claude",document.querySelector("[data-prov='claude']"));
+  updateKeyStatus();
+  setTimeout(initNeural,100);
+  setTimeout(initBg,100);
+});
+</script>
+</body>
+</html>
